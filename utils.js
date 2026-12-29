@@ -4,16 +4,15 @@ const { google } = require('googleapis');
 
 const generateJwtClient = () => {
     const serviceAccount = JSON.parse(fs.readFileSync('./service-account.json'));
-    const jwtClient = new google.auth.JWT(
-        serviceAccount.client_email,
-        null,
-        serviceAccount.private_key,
-        [
+    const jwtClient = new google.auth.JWT({
+        email: serviceAccount.client_email,
+        key: serviceAccount.private_key,
+        scopes: [
             "https://www.googleapis.com/auth/calendar",
             "https://www.googleapis.com/auth/calendar.events"
         ],
-        process.env.CALENDAR_ID
-    );
+        subject: process.env.CALENDAR_ID
+    });
 
     return jwtClient
 }
