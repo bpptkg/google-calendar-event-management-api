@@ -1,5 +1,5 @@
-# Use Node.js 18 slim image
-FROM node:18-slim
+# Use Node.js 26 LTS slim image (26.15.1+ fixes CVE-2026-143945)
+FROM node:26.15.1-slim
 
 # Install dumb-init for proper process handling
 RUN apt-get update && apt-get install -y --no-install-recommends dumb-init \
@@ -15,7 +15,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies with exact versions and only production deps
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 # Copy source files and set proper ownership
 COPY --chown=nodejs:nodejs . .

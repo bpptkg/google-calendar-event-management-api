@@ -24,6 +24,9 @@ const authMiddleware = (req, res, next) => {
     next();
 };
 
+// Before auth: the Dockerfile health check sends no token
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
 app.use(authMiddleware);
 
 // Define the validation schema - same for both create and update
@@ -113,7 +116,7 @@ app.put('/calendar/:eventId', validateEvent, (req, res) => {
                 eventId: eventId,
             });
 
-            if (data.summary === oldEvent.summary && data.description === oldEvent.description && data.location === oldEvent.location && data.start === oldEvent.start.date && data.end === oldEvent.end.date && arraysHaveSameStrings(data.attendees, oldEvent.attendees?.map(x => x.email))) {
+            if (data.summary === oldEvent.summary && (data.description || '') === (oldEvent.description || '') && data.location === oldEvent.location && data.start === oldEvent.start.date && data.end === oldEvent.end.date && arraysHaveSameStrings(data.attendees, (oldEvent.attendees || []).map(x => x.email))) {
                 res.status(200).json({
                     message: 'Event not updated',
                     id: eventId,
