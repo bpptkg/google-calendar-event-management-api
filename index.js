@@ -24,6 +24,9 @@ const authMiddleware = (req, res, next) => {
     next();
 };
 
+// Before auth: the Dockerfile health check sends no token
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
 app.use(authMiddleware);
 
 // Define the validation schema - same for both create and update
